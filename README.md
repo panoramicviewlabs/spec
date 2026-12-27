@@ -2,6 +2,26 @@
 
 Canonical, language-neutral specification for **Panoramic View** across TypeScript, Go, Ruby, Python, Shell, and PostgreSQL, built as an open, concepts-first observability curriculum rooted in native OpenTelemetry, the **OpenTelemetry Working Group (OTel WG)**, **Geekfest@OMF**, and **Software Craftsmanship McHenry County (SCMC)** shared-learning traditions.
 
+## Quick Proof (30 Seconds, No Containers)
+
+When downstream proxy middleware strips an oversized session cookie or drops a background job, gateways often keep returning `HTTP 200` and stock monitoring charts stay green. Panoramic View attaches thin boundary metadata (`journey_id`, `boundary_pair_id`, `cohort`) onto normal OpenTelemetry spans so PostgreSQL can detect unclosed pairs in real time while Z3 refutes missing transitions offline:
+
+```sql
+SELECT boundary_pair_id, is_closed, error_type
+FROM panoramic.v_boundary_pairs
+WHERE cohort = 'operational' AND NOT is_closed;
+```
+
+```sh
+make proof-lab    # run the 4-stage container-free Proof & Teaching Lab
+```
+
+## Outage Bounds & Operational Limits
+
+- **Bounded Tail Memory:** Open ingress windows settle into explicit `TimeoutInterrupt` records at `deadline_ttl` via dead-man sweeps so Collector memory stays capped during downstream brownouts.
+- **Bounded Metric Cardinality:** `boundary_pair_id` and `journey_id` belong on trace/SQL rows, never as high-cardinality metric label keys.
+- **Cohort & No-Data Hygiene:** Control/synthetic probes (`cohort=control`) never mix into `operational` SLOs, and zero operational samples render strictly as `NoData` rather than `0%` faults.
+
 ## Contents
 
 - [`semconv/panoramic.yaml`](semconv/panoramic.yaml): OpenTelemetry-inspired `panoramic.*` semantic convention registry (single source of truth for codegen and docs).
